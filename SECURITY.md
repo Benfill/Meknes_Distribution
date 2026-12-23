@@ -1,21 +1,23 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+This is an internship project from 2024. It has no published releases and no version receives regular security updates. Fixes, if any, are made on the `main` branch.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+Please do not open a public issue for a security problem. Write to [benfianass@gmail.com](mailto:benfianass@gmail.com) with:
 
-Use this section to tell people how to report a vulnerability.
+- the part concerned (`app` or `app_server`) and the file or route
+- the steps to reproduce the problem
+- what an attacker could do with it
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Do not include real client data or real passwords in your message. There is no guaranteed response time.
+
+## Before you deploy this code
+
+- Create your own keys with `php artisan key:generate` and `php artisan passport:keys`, and never commit the `.env` file.
+- Remove the demo account created by the seeders.
+- Set `APP_DEBUG=false`.
+- Store client documents on a private disk and add role checks to the API routes. See "Known limits" in the [README](README.md).
+- Restrict any Google Maps key to your own application.
