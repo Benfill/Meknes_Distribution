@@ -14,7 +14,7 @@ import {
 } from "react-geocode";
 import LoadGoogleMapsApi from "./LoadGoogleMapsApi";
 
-setKey("AAIzaSyAf9Tr-LyvTm_kghHd8mhnRw_sKWilgGAo");
+setKey("YOUR_GOOGLE_MAPS_API_KEY");
 const geocodeAddress = async (address) => {
   try {
     const response = await fromAddress(address);
@@ -41,7 +41,7 @@ const Map = ({ center, communesData }) => {
   return (
     <>
       <LoadGoogleMapsApi
-        apiKey="AIzaSyAf9Tr-LyvTm_kghHd8mhnRw_sKWilgGAo"
+        apiKey="YOUR_GOOGLE_MAPS_API_KEY"
         onLoad={handleGoogleMapsLoad}
       />
       {isGoogleMapsLoaded && (
