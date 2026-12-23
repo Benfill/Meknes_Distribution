@@ -98,8 +98,7 @@ The address of the API is set in `app/.env`. On Linux, read the first point belo
 ## Known limits
 
 - **Linux and other case-sensitive systems:** the interface does not build as it is, because `router.jsx` imports page folders with a capital letter (`../pages/Home`) while the folders are in lower case (`pages/home`).
-- **Roles:** the API checks the `admin` role only when a role is assigned. Other routes accept any logged-in user.
-- **Documents:** uploaded files go to Laravel's public disk by default. They need private storage before any real use.
+- **Security:** access control and document storage need a review before any real use. See [SECURITY.md](SECURITY.md).
 - **Map:** a map component exists in `app/src/components/stats/Maps.jsx`, but no page uses it. It needs your own Google Maps key.
 - **Tests:** only Laravel's two example tests exist.
 

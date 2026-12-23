@@ -19,5 +19,5 @@ Do not include real client data or real passwords in your message. There is no g
 - Create your own keys with `php artisan key:generate` and `php artisan passport:keys`, and never commit the `.env` file.
 - Remove the demo account created by the seeders.
 - Set `APP_DEBUG=false`.
-- Store client documents on a private disk and add role checks to the API routes. See "Known limits" in the [README](README.md).
+- Review who can use each API route and where client documents are stored.
 - Restrict any Google Maps key to your own application.
