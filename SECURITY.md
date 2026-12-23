@@ -17,7 +17,7 @@ Do not include real client data or real passwords in your message. There is no g
 ## Before you deploy this code
 
 - Create your own keys with `php artisan key:generate` and `php artisan passport:keys`, and never commit the `.env` file.
-- Remove the demo account created by the seeders.
+- Set your own `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. To skip the sample data, seed only `PermissionsSeeder` and `AdminSeeder`, in this order.
 - Set `APP_DEBUG=false`.
-- Review who can use each API route and where client documents are stored.
+- If you used an older version, run `php artisan documents:make-private` to move existing client documents to the private disk.
 - Restrict any Google Maps key to your own application.

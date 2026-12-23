@@ -13,7 +13,7 @@ It has two parts: a Laravel API and a desktop interface made with Tauri and Reac
 - **Client files:** create, update, archive and restore files that group a client, products and an address
 - **Documents:** upload files to a client file, rename them, delete them, and download one file or the whole set as a ZIP archive
 - **Clients, products, suppliers and categories:** lists and forms to manage them
-- **Users and roles:** `admin` and `sub-admin`. Only an `admin` can assign a role.
+- **Users and roles:** `admin` and `sub-admin`. Only an `admin` manages users and roles and sees the detailed statistics.
 - **Statistics:** number of files and products, with charts
 - **E-mails:** send a message to selected addresses and keep a history
 - **Authentication:** login with an access token
@@ -79,7 +79,7 @@ php artisan storage:link
 php artisan serve
 ```
 
-The API listens on <http://127.0.0.1:8000>. The seeders create sample data and a demo account for local development, defined in `database/seeders/AdminSeeder.php`. Remove it before any deployment.
+The API listens on <http://127.0.0.1:8000>. The seeders create sample data and the first administrator. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before `migrate --seed` to choose the account. Without a password, the seeder generates one and prints it.
 
 To send e-mails, also fill in the `MAIL_` settings in `.env`.
 
@@ -93,14 +93,13 @@ npm install
 npm run tauri dev
 ```
 
-The address of the API is set in `app/.env`. On Linux, read the first point below before you start.
+The address of the API is set in `app/.env`.
 
 ## Known limits
 
-- **Linux and other case-sensitive systems:** the interface does not build as it is, because `router.jsx` imports page folders with a capital letter (`../pages/Home`) while the folders are in lower case (`pages/home`).
-- **Security:** access control and document storage need a review before any real use. See [SECURITY.md](SECURITY.md).
+- **Security:** the API checks the role of the user on each route and stores client documents on a private disk, but nobody independent has audited it. See [SECURITY.md](SECURITY.md).
 - **Map:** a map component exists in `app/src/components/stats/Maps.jsx`, but no page uses it. It needs your own Google Maps key.
-- **Tests:** only Laravel's two example tests exist.
+- **Tests:** the API has 92 tests, most of them on access control (`php artisan test`). The interface has none.
 
 ## Team
 
