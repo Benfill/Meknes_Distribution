@@ -75,8 +75,8 @@ class ProductController extends Controller
 
         $product = Product::create($data);
         if ($imageChecker) {
-            $product->addMedia(storage_path('app/public/' . $path))->toMediaCollection('product_picture');
-            $mediaItems = $product->getMedia('user_picture');
+            $product->addMedia(storage_path('app/public/' . $path))->toMediaCollection('product_picture', 'public');
+            $mediaItems = $product->getMedia('product_picture');
             $publicUrl = $mediaItems[0]->getUrl();
             $product->image = $publicUrl;
             $product->save();

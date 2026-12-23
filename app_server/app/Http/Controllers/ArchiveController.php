@@ -8,12 +8,23 @@ use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ArchiveController extends Controller
 {
-    function index(): \Illuminate\Http\JsonResponse
+    /** Categories the app can restore. Never build a table name from the request. */
+    private const RESTORABLE = [
+        'clients' => Client::class,
+        'clientFiles' => ClientFile::class,
+        'products' => Product::class,
+        'suppliers' => Supplier::class,
+        'users' => User::class,
+    ];
+
+    function index(Request $request): \Illuminate\Http\JsonResponse
     {
         $response = [
             'status' => 'success',
@@ -21,7 +32,7 @@ class ArchiveController extends Controller
             "clientFiles" => ClientFile::where('is_deleted', 'yes')->get(),
             "products" => Product::where('is_deleted', 'yes')->get(),
             "suppliers" => Supplier::where('is_deleted', 'yes')->get(),
-            "users" => User::where('is_deleted', 'yes')->get()
+            "users" => $request->user()->can('user list') ? User::where('is_deleted', 'yes')->get() : []
         ];
 
         return response()->json($response);
@@ -29,17 +40,25 @@ class ArchiveController extends Controller
 
     function restore(Request $request): \Illuminate\Http\JsonResponse
     {
-        $id = $request->id;
-        $category = strtolower(preg_replace('/([a-z])([A-Z])/', '$1_$2', $request->category));
-
-        $validator = Validator::make($request->all(), ['id' => "required|numeric|exists:$category,id",
-            'category' => 'required|string']);
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|numeric',
+            'category' => ['required', 'string', Rule::in(array_keys(self::RESTORABLE))],
+        ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        DB::update("UPDATE $category SET is_deleted = 'no' WHERE id = ?", [$id]);
+        if ($request->category === 'users') {
+            abort_unless($request->user()->can('delete user'), 403);
+        }
+
+        $item = self::RESTORABLE[$request->category]::findOrFail($request->id);
+        $item->is_deleted = 'no';
+        $item->save();
+
+        Cache::forget(Str::snake($request->category));
+        Cache::forget('client_files');
 
         $response = [
             'status' => 'success',

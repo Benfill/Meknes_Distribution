@@ -22,5 +22,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Same lifetime as the session cookie of the desktop app
+        Passport::personalAccessTokensExpireIn(now()->addDays(7));
     }
 }

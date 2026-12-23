@@ -15,7 +15,7 @@ class AuthController extends Controller
         $credentials = $request->only('email', 'password');
 
         $validator = Validator::make($credentials, [
-            'email' => 'required|email|exists:users',
+            'email' => 'required|email',
             'password' => 'required|string|min:8'
         ]);
 
@@ -23,7 +23,7 @@ class AuthController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
         Auth::shouldUse('web');
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials + ['is_deleted' => 'no'])) {
             $user = Auth::user();
             $token = $user->createToken('Personal Access Token')->accessToken;
             $user = User::with('roles')->where('id', $user->id)->first();

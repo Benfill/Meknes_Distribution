@@ -44,6 +44,14 @@ return [
             'throw' => false,
         ],
 
+        // Client documents. No URL: files are only served by authenticated routes.
+        'documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/documents'),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

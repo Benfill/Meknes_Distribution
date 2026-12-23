@@ -10,6 +10,9 @@ import { MenuItem } from "./MenuItem";
 
 const Aside = ({ page, setPage, setIsConnected }) => {
   const [loading, setLoading] = useState(false);
+  // Only hides links. The API enforces the permissions.
+  const user = JSON.parse(Cookies.get("user") || "{}");
+  const isAdmin = user.roles?.some((role) => role.name === "admin");
 
   const handleLogOut = async (e) => {
     e.preventDefault();
@@ -39,7 +42,7 @@ const Aside = ({ page, setPage, setIsConnected }) => {
         <Spinner />
       ) : (
         <aside className="h-[calc(100vh-30px)] w-12 py-4 flex fixed z-50 flex-col space-y-8 items-center bg-[#0a0a0a] text-white">
-          {MenuList.map((item, index) => (
+          {MenuList.filter((item) => !item.adminOnly || isAdmin).map((item, index) => (
             <MenuItem page={page} setPage={setPage} key={index} {...item} />
           ))}
           <div className="flex flex-col items-center justify-end h-full">
