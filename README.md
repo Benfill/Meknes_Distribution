@@ -79,7 +79,7 @@ php artisan storage:link
 php artisan serve
 ```
 
-The API listens on <http://127.0.0.1:8000>. The seeders create sample data and a local demo account, `admin@gmail.com` with the password `password`. Change or remove it before any deployment.
+The API listens on <http://127.0.0.1:8000>. The seeders create sample data and a demo account for local development, defined in `database/seeders/AdminSeeder.php`. Remove it before any deployment.
 
 To send e-mails, also fill in the `MAIL_` settings in `.env`.
 
