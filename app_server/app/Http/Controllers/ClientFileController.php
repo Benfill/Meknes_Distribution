@@ -52,7 +52,7 @@ class ClientFileController extends Controller
             'product_ids.*' => 'required|numeric|exists:products,id',
             'exploitation_surface' => 'required|numeric',
             'files' => 'nullable|array',
-            'files.*' => 'required|file|mimes:jpg,jpeg,png,pdf,doc,docx',
+            'files.*' => 'required|file|mimes:' . ClientFile::ALLOWED_EXTENSIONS,
         ]);
 
         if ($validator->fails()) {
@@ -90,7 +90,7 @@ class ClientFileController extends Controller
         // Handle file upload with Media Library
         if ($request->hasFile('files')) {
             foreach ($request->file('files') as $file) {
-                $clientFile->addMedia($file)->toMediaCollection($data['file_name']);
+                $clientFile->addMedia($file)->toMediaCollection($data['file_name'], ClientFile::DISK);
             }
         }
 
@@ -132,7 +132,9 @@ class ClientFileController extends Controller
         );
         $data['id'] = $id;
 
-        $validator = Validator::make($data, [
+        $validator = Validator::make($data + $request->only('files'), [
+            'files' => 'nullable|array',
+            'files.*' => 'required|file|mimes:' . ClientFile::ALLOWED_EXTENSIONS,
             'file_name' => ['required', 'string', 'max:255',
                 Rule::unique('client_files')->ignore($id),],
             'commune_id' => 'required|numeric|exists:communes,id',
@@ -178,7 +180,7 @@ class ClientFileController extends Controller
                 if (!$existingMedia) {
                     $clientFile->addMedia($file)
                         ->withCustomProperties(['file_hash' => $fileHash])
-                        ->toMediaCollection($data['file_name']);
+                        ->toMediaCollection($data['file_name'], ClientFile::DISK);
                 }
             }
         }
@@ -298,19 +300,20 @@ class ClientFileController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'file_id' => 'required|numeric|exists:media,id',
-            'newName' => 'required|string|max:255',
+            'newName' => ['required', 'string', 'max:200', 'regex:/^[\pL\pN][\pL\pN ._()-]*$/u'],
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
-        $fileId = $request->input('file_id');
-        $newName = $request->input('newName');
-        $media = Media::findOrFail($fileId);
-        if ($media) {
-            $media->update(['file_name' => $newName]);
-            Cache::forget('client_files');
-        }
+        $media = $this->findDocument($request->input('file_id'));
+
+        // Keep the original extension, whatever name is sent
+        $extension = pathinfo($media->file_name, PATHINFO_EXTENSION);
+        $newName = preg_replace('/\.' . preg_quote($extension, '/') . '$/i', '', $request->input('newName'));
+        $media->update(['file_name' => $newName . '.' . $extension]);
+        Cache::forget('client_files');
+
         return response()->json([
             'message' => 'Media renamed successfully',
             'media' => $media
@@ -326,12 +329,9 @@ class ClientFileController extends Controller
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
-        $fileId = $request->input('file_id');
-        $media = Media::findOrFail($fileId);
-        if ($media) {
-            $media->delete();
-            Cache::forget('client_files');
-        }
+        $this->findDocument($request->input('file_id'))->delete();
+        Cache::forget('client_files');
+
         return response()->json([
             'message' => 'Media deleted successfully',
         ], 200);
@@ -358,21 +358,10 @@ class ClientFileController extends Controller
 
     function delete($id): \Illuminate\Http\JsonResponse
     {
-        $validator = Validator::make(['id' => $id], [
-            'fileId' => 'required|numeric|exists:client_files,id'
-        ]);
+        ClientFile::findOrFail($id)->delete();
+        Cache::forget('client_files');
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
-        $clientFile = ClientFile::find($request->input('fileId'));
-        if ($clientFile) {
-            $clientFile->delete();
-            Cache::forget('client_files');
-        }
-
-        return response()->json(['success' => true]);
+        return response()->json(['status' => 'success', 'success' => true]);
     }
 
     function upload(Request $request): \Illuminate\Http\JsonResponse
@@ -380,7 +369,7 @@ class ClientFileController extends Controller
         $validator = Validator::make($request->all(), [
             'client_file_id' => 'required|numeric|exists:client_files,id',
             'uploadFiles' => 'required|array', // Require files to be uploaded
-            'uploadFiles.*' => 'file', // Each item should be a file
+            'uploadFiles.*' => 'required|file|mimes:' . ClientFile::ALLOWED_EXTENSIONS,
         ]);
 
         if ($validator->fails()) {
@@ -397,7 +386,7 @@ class ClientFileController extends Controller
             // Handle multiple file uploads
             if ($request->hasFile('uploadFiles')) {
                 foreach ($request->file('uploadFiles') as $file) {
-                    $clientFile->addMedia($file)->toMediaCollection('client_files');
+                    $clientFile->addMedia($file)->toMediaCollection('client_files', ClientFile::DISK);
                 }
             }
 
@@ -433,5 +422,11 @@ class ClientFileController extends Controller
             // Log the error or handle it appropriately
             return response()->json(['message' => 'Error occurred while attaching files to client file.'], 500);
         }
+    }
+
+    /** Other media, such as user pictures, cannot be reached through these routes. */
+    private function findDocument($id): Media
+    {
+        return Media::where('model_type', (new ClientFile)->getMorphClass())->findOrFail($id);
     }
 }

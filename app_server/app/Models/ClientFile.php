@@ -13,6 +13,11 @@ class ClientFile extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
+    /** Private disk. Client documents must never be stored on the public one. */
+    public const DISK = 'documents';
+
+    public const ALLOWED_EXTENSIONS = 'jpg,jpeg,png,pdf,doc,docx';
+
     protected $fillable = [
         'file_name',
         'commune_id',
@@ -34,7 +39,7 @@ class ClientFile extends Model implements HasMedia
 
         $this->addMediaFromString($pdf)
             ->usingFileName($this->file_name . '.pdf')
-            ->toMediaCollection('infos');
+            ->toMediaCollection('infos', self::DISK);
 
         return $pdf;
     }

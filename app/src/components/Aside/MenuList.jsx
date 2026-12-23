@@ -62,6 +62,7 @@ export const MenuList = [
   {
     pageValue: 6,
     pageLink: "/users",
+    adminOnly: true,
     tooltip: "Utilisateurs",
     icon: (
       <svg className="h-6 w-6" width="24" height="24" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -85,6 +86,7 @@ export const MenuList = [
   {
     pageValue: 8,
     pageLink: "/stats",
+    adminOnly: true,
     tooltip: "Statistiques",
     icon: (
       <svg className="h-6 w-6" width="24" height="24" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
