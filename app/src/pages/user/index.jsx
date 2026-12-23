@@ -20,7 +20,7 @@ export const User = () => {
     let receive = async () => {
       setLoading(true);
       const d = await GET("users");
-      const processedData = d.users.map((user) => ({
+      const processedData = (d.users || []).map((user) => ({
         ...user,
         roleName:
           user.roles && user.roles.length > 0 ? user.roles[0].name : "No Role",

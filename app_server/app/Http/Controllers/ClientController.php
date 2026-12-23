@@ -108,7 +108,7 @@ class ClientController extends Controller
         $data['id'] = $id;
 
         $validator = Validator::make($data, [
-            'id' => 'required|exists:client_files,id',
+            'id' => 'required|exists:clients,id',
             'CIN_ICE' => ['required', 'string',
                 Rule::unique('clients')->ignore($id),],
             'type' => 'required|string',
