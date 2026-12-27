@@ -48,7 +48,7 @@ Diagrams: [class diagram](docs/uml/ClassDiagram.png) and [use case diagram](docs
 ## Tech stack
 
 - **Backend:** PHP 8.1 or later, Laravel 10, Laravel Passport, Spatie Permission, Spatie Media Library, MySQL
-- **Frontend:** React 18, Vite 5, Material UI, Tailwind CSS, TanStack Query, Chart.js
+- **Frontend:** React 18, Vite 6, Material UI, Tailwind CSS, TanStack Query, Chart.js
 - **Desktop:** Tauri 1 (Rust)
 
 ## Installation
